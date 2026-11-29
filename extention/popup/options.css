@@ -1,0 +1,742 @@
+:root {
+  --bg: #17181b;
+  --row-hover: #1e1f24;
+  --row-sel: #2a2c32;
+  --dock: #1c1d21;
+  --line: #26282d;
+  --line2: #2f3238;
+  --fg: #c3c4c9;
+  --fg2: #e0e1e5;
+  --mut: #9a9ca3;
+  --field: #1a1b1f;
+  --focus: #4b4e56;
+}
+
+/* --c (swatch colour) and --track (slider fill) are the only inline styles JS sets */
+
+* {
+  box-sizing: border-box;
+}
+
+/* author display rules outrank the UA [hidden] rule, so the flag is required */
+[hidden] {
+  display: none !important;
+}
+
+/* every state radio looks like this: out of the flex/grid flow so it costs no
+   space, but still focusable, so the arrow keys switch it and the ring shows */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* these are clicked, never edited: a double click should not select the text */
+label {
+  user-select: none;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  font:
+    13px/1.35 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Ubuntu,
+    sans-serif;
+  color: var(--fg);
+
+  @media (min-width: 420px) {
+    padding: 22px 0;
+    background: #0f1012;
+  }
+}
+
+.pop {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: 380px;
+  height: 600px;
+  overflow: hidden;
+  background: var(--bg);
+
+  /* The dock floats over the panel and never changes size: 76px body + 34px
+     format row (28 + 6) + 20px padding + 1px border. The custom panel reserves
+     exactly this much, otherwise its last rows end up under the dock.
+     Recompute if .dock, .dock-body or .fmt-h change. */
+  --dock-h: 131px;
+
+  @media (min-width: 420px) {
+    border-radius: 10px;
+    box-shadow:
+      0 10px 34px rgba(0, 0, 0, 0.55),
+      0 0 0 1px var(--line);
+  }
+}
+
+/* tabs */
+.tabs {
+  display: flex;
+  flex: 0 0 42px;
+  gap: 2px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 41px;
+  border-radius: 7px 7px 0 0;
+  color: var(--mut);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--fg);
+  }
+}
+
+/* the current tab is the one whose radio sits right before it */
+.sr:checked + .tab {
+  color: var(--fg2);
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--fg2);
+  }
+}
+
+.sr:focus-visible + .tab {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/* panels */
+.panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: none; /* shown by the tab radio, see the state block below */
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #33363c;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* the dock is absolute: without this the last row sits under it */
+  &[data-panel="custom"] {
+    padding-bottom: calc(var(--dock-h) + 2px);
+  }
+}
+
+/* Which panel is on screen, and whether the dock exists at all. display values
+   are spelled out one by one because they differ per panel. */
+.pop:has(#tab-custom:checked) .panel[data-panel="custom"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.pop:has(#tab-premade:checked) .panel[data-panel="premade"] {
+  display: block;
+}
+
+.pop:has(#tab-export:checked) .panel[data-panel="export"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.pop:has(#tab-custom:checked) .dock {
+  display: block;
+}
+
+#targetList {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+/* custom list — circle + name, nothing else */
+.row {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 15px;
+  border-bottom: 1px solid #202227;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--row-hover);
+  }
+
+  /* :has() so the highlight can reach the row, not just the radio inside it */
+  &:has(> .sr:checked) {
+    background: var(--row-sel);
+    color: var(--fg2);
+    box-shadow: inset 2px 0 0 var(--fg);
+  }
+
+  &:has(> .sr:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}
+
+.sw {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+/* the extension paints this dot with svg fill (storage -> style.fill), so the
+   --c background and the ring would draw a second circle around it */
+svg.sw {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.nm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* dock — one editor, no name row, no reset */
+/* only the Custom tab has a dock; the tab radio decides (state block above) */
+.dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px; /* clears .foot */
+  z-index: 3;
+  display: none;
+  padding: 10px 14px;
+  background: var(--dock);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 18px rgba(0, 0, 0, 0.34);
+}
+
+/* the format row is the dock's anchor: same Y in all three modes */
+.fmt-h {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin-top: 6px;
+}
+
+.fmt {
+  display: flex;
+  gap: 2px;
+  padding: 1px 2px;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+}
+
+.fmt-b {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--mut);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--fg);
+  }
+}
+
+.sr:checked + .fmt-b {
+  background: #2f3138;
+  color: #e9eaed;
+}
+
+.sr:focus-visible + .fmt-b {
+  outline: 2px solid var(--focus);
+}
+
+/* absolute: a message never moves the row, the segment stays centred */
+.dock-msg {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11.5px;
+  color: #cd9483;
+  pointer-events: none;
+}
+
+/* one body box for every format: 76px, so the dock never grows or shrinks */
+.dock-body {
+  height: 76px;
+}
+
+/* the format radio picks one body; the other two take no space */
+.dock-body > .hexIn,
+.dock-body > .sliders {
+  display: none;
+}
+
+/* the pattern attribute is already a validator, so a bad hex can show itself
+   without any JS (an empty value counts as valid, so this only fires while typing) */
+.hexIn:invalid {
+  border-color: #cd9483;
+  color: #e8c3b8;
+}
+
+.dock:has(#fmt-hex:checked) .hexIn {
+  /* inline-block, as an input renders by default: its 15px margins then stay
+     inside the 76px box instead of collapsing out of it and growing the dock */
+  display: inline-block;
+}
+
+.dock:has(#fmt-rgb:checked) #slidersRgb,
+.dock:has(#fmt-hsl:checked) #slidersHsl {
+  display: grid;
+}
+
+.hexIn {
+  width: 100%;
+  height: 46px;
+  margin: 15px 0;
+  padding: 0 12px;
+  border: 1px solid var(--line2);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+
+  &:focus {
+    outline: none;
+    border-color: var(--focus);
+  }
+
+  &[aria-invalid="true"] {
+    border-color: #7a584a;
+    color: var(--mut);
+  }
+}
+
+/* three channels fill the same 76px: 22*3 + 5*2 */
+.sliders {
+  grid-template-rows: repeat(3, 22px);
+  gap: 5px;
+}
+
+.sld {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  & .k {
+    flex: 0 0 14px;
+    text-align: center;
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
+
+.num {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+
+  &:hover {
+    border-color: var(--line2);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--focus);
+    background: var(--field);
+  }
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 7px;
+    border-radius: 4px;
+    background: var(--track, #2f3136);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -3.5px;
+    border-radius: 50%;
+    background: #edeef1;
+    box-shadow:
+      0 0 0 2px var(--dock),
+      0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+
+  &::-moz-range-track {
+    height: 7px;
+    border-radius: 4px;
+    background: var(--track, #2f3136);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: #edeef1;
+    box-shadow: 0 0 0 2px var(--dock);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 9px;
+  }
+}
+
+/* premade — smaller blobs, no dots in the mode sections, rainbow last */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 14px 0;
+}
+
+.preset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &:hover .blob {
+    filter: brightness(1.06);
+  }
+}
+
+.blob {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 64px;
+  padding: 0 10px 7px;
+  border-radius: 6px;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.58) 0,
+      rgba(0, 0, 0, 0.28) 14px,
+      rgba(0, 0, 0, 0) 34px
+    );
+  }
+
+  & b {
+    position: relative;
+    z-index: 1;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: #fff;
+  }
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0;
+  border-radius: 6px;
+  background: #212228;
+  color: #9da0a7;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+
+  &:hover {
+    background: #2a2c33;
+    color: var(--fg);
+  }
+}
+
+.sr:checked + .mode {
+  background: #33363d;
+  color: #e9eaed;
+  box-shadow: inset 0 0 0 1px #4a4e56;
+}
+
+.sr:focus-visible + .mode {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.rbwrap {
+  padding: 12px 14px 14px;
+}
+
+.rb {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 56px;
+  padding: 0 12px 8px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    #ff2d2d,
+    #ffb300,
+    #f2ff00,
+    #22c55e,
+    #2f7dff,
+    #a855f7,
+    #ff2fd0
+  );
+  cursor: pointer;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.62) 0,
+      rgba(0, 0, 0, 0.26) 16px,
+      rgba(0, 0, 0, 0) 36px
+    );
+  }
+
+  & span {
+    position: relative;
+    z-index: 1;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  &:hover {
+    filter: brightness(1.06);
+  }
+}
+
+.sr:checked + .rb {
+  box-shadow: inset 0 0 0 2px #e9eaed;
+}
+
+.sr:focus-visible + .rb {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* export tab */
+.blk {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+
+  & h3 {
+    margin: 0 0 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mut);
+  }
+}
+
+/* last block of the panel: no divider above the footer */
+.blk--grow {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  border-bottom: 0;
+}
+
+.ln {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 34px;
+
+  & .lb {
+    color: var(--fg);
+  }
+}
+
+.btn {
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--line2);
+  border-radius: 7px;
+  background: #222429;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+
+  &:hover {
+    background: #2a2c33;
+    border-color: #3a3d45;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+  }
+}
+
+.ta {
+  width: 100%;
+  height: 58px;
+  padding: 8px 9px;
+  border: 1px solid var(--line2);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--fg);
+  font:
+    12.5px/1.35 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  resize: none;
+  scrollbar-width: thin;
+  scrollbar-color: #33363c transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #33363c;
+    border-radius: 4px;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--focus);
+  }
+}
+
+#exportArea,
+#export-text-area {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 58px;
+}
+
+/* footer */
+.foot {
+  position: relative;
+  display: flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 15px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+
+  & a {
+    color: var(--mut);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--fg);
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+  }
+}

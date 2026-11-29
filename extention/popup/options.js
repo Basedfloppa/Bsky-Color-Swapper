@@ -20,7 +20,7 @@ const elements = {
   swatch: document.getElementById("colorSwatch"),
   colorId: document.getElementById("colorId"),
   colorLabel: document.getElementById("colorLabel"),
-  buttons: document.querySelectorAll(".container button"),
+  buttons: document.querySelectorAll(".container .row"),
   exportButton: document.getElementById("export-button"),
   exportText: document.getElementById("export-text-area"),
   copyExportButton: document.getElementById("copy-export-button"),
@@ -67,9 +67,11 @@ document.getElementById("set-theme-2").addEventListener("click", () => {
   setTheme("2");
 });
 
-// Event Listeners on color group button click
-elements.buttons.forEach((button) =>
-  button.addEventListener("click", () => handleButtonClick(button))
+// Event listeners on the colour rows.
+elements.buttons.forEach((row) =>
+  row
+    .querySelector('input[name="token"]')
+    .addEventListener("change", () => handleButtonClick(row))
 );
 
 function handleButtonClick(button) {
@@ -145,9 +147,7 @@ function getStorageValue(key) {
 
 // Update input values
 function updateColor() {
-  const activeTab = document
-    .querySelector("#colorTab .nav-item .active")
-    ?.id.split("-")[0];
+  const activeTab = document.querySelector('input[name="fmt"]:checked')?.value;
   let color = "";
 
   switch (activeTab) {
@@ -170,6 +170,9 @@ function updateColor() {
       break;
   }
 
+  // the bars follow the colour being edited, whichever format produced it
+  paintTracks(convertToRgb(color) || { r: 0, g: 0, b: 0 });
+
   // Handle errors for incorrectly initialized elements
   if (!elements.colorId.textContent) return;
 
@@ -182,6 +185,10 @@ function updateColor() {
 // Change input values and color
 async function setColor(id) {
   id = id ?? elements.colorId.textContent;
+
+  const row = document.querySelector(`.container input[value="${id}"]`);
+  if (row) row.checked = true;
+
   let color = (await getStorageValue(id)) || "rgb(0,0,0)";
   const colorRgb = convertToRgb(color) || { r: "0", g: "0", b: "0" };
 
@@ -202,17 +209,23 @@ async function setColor(id) {
   updateHslVal();
 
   elements.hex.value = rgbToHex(colorRgb.r, colorRgb.g, colorRgb.b);
+  paintTracks(colorRgb);
 }
 
 // Resets option menu
 async function reset() {
   const options = getSvgIds();
+  const picked = elements.colorId.textContent;
 
   for (let option of options) {
     elements.colorId.textContent = option;
     await setColor(option);
     updateColor();
   }
+
+  // the loop leaves the last key selected; put the row back where the user was
+  elements.colorId.textContent = picked;
+  await setColor(picked);
 }
 
 // Update rgb input values
@@ -227,6 +240,49 @@ function updateHslVal() {
   elements.values.hueVal.textContent = elements.sliders.hue.value;
   elements.values.saturationVal.textContent = elements.sliders.saturation.value;
   elements.values.lightnessVal.textContent = elements.sliders.lightness.value;
+}
+
+// The sliders are gradient bars, like in the mockup: each channel spans its own
+// range while the other two stay at their current values, so the bar shows what
+// moving the handle will produce.
+function paintTracks(rgb) {
+  const { h, s, l } = rgbToHsl(rgb.r, rgb.g, rgb.b);
+  const hueStops = [0, 60, 120, 180, 240, 300, 360].map(
+    (deg) => `hsl(${deg} ${s}% ${l}%)`
+  );
+  const paint = (input, ...colors) =>
+    input.style.setProperty(
+      "--track",
+      `linear-gradient(90deg, ${colors.join(", ")})`
+    );
+
+  paint(
+    elements.sliders.red,
+    `rgb(0, ${rgb.g}, ${rgb.b})`,
+    `rgb(255, ${rgb.g}, ${rgb.b})`
+  );
+  paint(
+    elements.sliders.green,
+    `rgb(${rgb.r}, 0, ${rgb.b})`,
+    `rgb(${rgb.r}, 255, ${rgb.b})`
+  );
+  paint(
+    elements.sliders.blue,
+    `rgb(${rgb.r}, ${rgb.g}, 0)`,
+    `rgb(${rgb.r}, ${rgb.g}, 255)`
+  );
+  paint(elements.sliders.hue, ...hueStops);
+  paint(
+    elements.sliders.saturation,
+    `hsl(${h} 0% ${l}%)`,
+    `hsl(${h} 100% ${l}%)`
+  );
+  paint(
+    elements.sliders.lightness,
+    `hsl(${h} ${s}% 0%)`,
+    `hsl(${h} ${s}% 50%)`,
+    `hsl(${h} ${s}% 100%)`
+  );
 }
 
 // Saves custom theme to storage

@@ -2,352 +2,655 @@
 
 <html>
 
-<head>
-  <meta charset="utf-8">
+  <head>
+    <meta charset="utf-8">
+    <link href="options.css" rel="stylesheet">
+    <script src="options.js" defer></script>
+  </head>
 
-  <link href="lib/bootstrap.min.css" rel="stylesheet">
-  <script src="lib/bootstrap.bundle.min.js"></script>
-</head>
+  <body>
+    <div class="pop">
 
-<body class="bg-dark">
-  <div class="m-1 text-white d-flex flex-column align-items-center" style="width: 380px; max-width: 100%;">
-    <p class="align-middle">Bluesky Color Palette Swapper</p>
+      <nav class="tabs" role="radiogroup" aria-label="Swapper sections">
+        <input class="sr" type="radio" name="tab" id="tab-custom" checked />
+        <label class="tab" for="tab-custom">Custom</label>
+        <input class="sr" type="radio" name="tab" id="tab-premade" />
+        <label class="tab" for="tab-premade">PreMade</label>
+        <input class="sr" type="radio" name="tab" id="tab-export" />
+        <label class="tab" for="tab-export">Import / Export</label>
+      </nav>
 
-    <ul class="nav nav-tabs d-flex w-100" id="themeTab">
-      <li class="nav-item flex-grow-1">
-        <button class="nav-link active w-100" id="custom-tab" data-bs-toggle="tab" data-bs-target="#custom-tab-pane"
-          type="button" aria-controls="custom-tab-pane" aria-selected="true">Custom</button>
-      </li>
-      <li class="nav-item flex-grow-1">
-        <button class="nav-link w-100" id="premade-tab" data-bs-toggle="tab" data-bs-target="#premade-tab-pane"
-          type="button" aria-controls="premade-tab-pane" aria-selected="false">PreMade</button>
-      </li>
-      <li class="nav-item flex-grow-1">
-        <button class="nav-link w-100" id="load-tab" data-bs-toggle="tab" data-bs-target="#load-tab-pane" type="button"
-          aria-controls="load-tab-pane" aria-selected="false">Import/Export</button>
-      </li>
-    </ul>
+      <section class="panel" id="panel-custom" data-panel="custom">
+        <div
+          id="targetList"
+          class="container"
+          role="radiogroup"
+          aria-label="Theme color areas"
+        >
+          <label class="row" for="tok-accent-color">
+            <input
+              class="sr"
+              type="radio"
+              name="token"
+              id="tok-accent-color"
+              value="ColorMap--accent-color"
+              checked
+            />
+            <svg class="sw" viewBox="0 0 30 30" id="ColorMap--accent-color">
+              <circle r="14" cx="15" cy="15"></circle>
+            </svg>
+            <span class="nm">Accent Color</span>
+          </label>
 
-    <div class="tab-content" id="themeTabContent">
-      <div class="tab-pane fade show active mb-3 mt-3" id="custom-tab-pane" aria-labelledby="custom-tab" tabindex="0">
-        <div class="container">
-          <div class="row">
-            <div class="col p-0">
-              <button class="w-100 h-100 btn btn-outline-light d-flex align-items-center justify-content-left"
-                name="ColorMap--accent-color">
-                <svg width="30" height="30" id="ColorMap--accent-color">
-                  <circle r="10" cx="15" cy="15" stroke="white" stroke-width="2"></circle>
-                </svg>
-                <span class="m-1">Accent Color</span>
-              </button>
-            </div>
-            <div class="col p-0">
-              <button class="w-100 h-100 btn btn-outline-light d-flex align-items-center justify-content-left"
-                name="ColorMap--accent-color-hover">
-                <svg width="30" height="30" id="ColorMap--accent-color-hover">
-                  <circle r="10" cx="15" cy="15" stroke="white" stroke-width="2"></circle>
-                </svg>
-                <span class="m-1">Hover</span>
-              </button>
+          <label class="row" for="tok-accent-color-hover">
+            <input
+              class="sr"
+              type="radio"
+              name="token"
+              id="tok-accent-color-hover"
+              value="ColorMap--accent-color-hover"
+            />
+            <svg
+              class="sw"
+              viewBox="0 0 30 30"
+              id="ColorMap--accent-color-hover"
+            >
+              <circle r="14" cx="15" cy="15"></circle>
+            </svg>
+            <span class="nm">Accent hover</span>
+          </label>
+
+          <label class="row" for="tok-content-warnings">
+            <input
+              class="sr"
+              type="radio"
+              name="token"
+              id="tok-content-warnings"
+              value="ColorMap--content-warnings"
+            />
+            <svg class="sw" viewBox="0 0 30 30" id="ColorMap--content-warnings">
+              <circle r="14" cx="15" cy="15"></circle>
+            </svg>
+            <span class="nm">Content Warnings</span>
+          </label>
+
+          <label class="row" for="tok-content-warnings-hover">
+            <input
+              class="sr"
+              type="radio"
+              name="token"
+              id="tok-content-warnings-hover"
+              value="ColorMap--content-warnings-hover"
+            />
+            <svg
+              class="sw"
+              viewBox="0 0 30 30"
+              id="ColorMap--content-warnings-hover"
+            >
+              <circle r="14" cx="15" cy="15"></circle>
+            </svg>
+            <span class="nm">Warnings hover</span>
+          </label>
+
+          <label class="row" for="tok-text-primary">
+            <input
+              class="sr"
+              type="radio"
+              name="token"
+              id="tok-text-primary"
+              value="ColorMap--text-primary"
+            />
+            <svg class="sw" viewBox="0 0 30 30" id="ColorMap--text-primary">
+              <circle r="14" cx="15" cy="15"></circle>
+            </svg>
+            <span class="nm">Text Primary</span>
+          </label>
+
+          <label class="row" for="tok-text-secondary">
+            <input
+              class="sr"
+              type="radio"
+              name="token"
+              id="tok-text-secondary"
+              value="ColorMap--text-secondary"
+            />
+            <svg class="sw" viewBox="0 0 30 30" id="ColorMap--text-secondary">
+              <circle r="14" cx="15" cy="15"></circle>
+            </svg>
+            <span class="nm">Text Secondary</span>
+          </label>
+
+          <label class="row" for="tok-butterfly-icon">
+            <input
+              class="sr"
+              type="radio"
+              name="token"
+              id="tok-butterfly-icon"
+              value="ColorMap--butterfly-icon"
+            />
+            <svg class="sw" viewBox="0 0 30 30" id="ColorMap--butterfly-icon">
+              <circle r="14" cx="15" cy="15"></circle>
+            </svg>
+            <span class="nm">Icons</span>
+          </label>
+
+          <label class="row" for="tok-background">
+            <input
+              class="sr"
+              type="radio"
+              name="token"
+              id="tok-background"
+              value="ColorMap--background"
+            />
+            <svg class="sw" viewBox="0 0 30 30" id="ColorMap--background">
+              <circle r="14" cx="15" cy="15"></circle>
+            </svg>
+            <span class="nm">Background</span>
+          </label>
+
+          <label class="row" for="tok-border-color">
+            <input
+              class="sr"
+              type="radio"
+              name="token"
+              id="tok-border-color"
+              value="ColorMap--border-color"
+            />
+            <svg class="sw" viewBox="0 0 30 30" id="ColorMap--border-color">
+              <circle r="14" cx="15" cy="15"></circle>
+            </svg>
+            <span class="nm">Border Color</span>
+          </label>
+
+          <label class="row" for="tok-main-button-text">
+            <input
+              class="sr"
+              type="radio"
+              name="token"
+              id="tok-main-button-text"
+              value="ColorMap--main-button-text"
+            />
+            <svg class="sw" viewBox="0 0 30 30" id="ColorMap--main-button-text">
+              <circle r="14" cx="15" cy="15"></circle>
+            </svg>
+            <span class="nm">Main button text</span>
+          </label>
+        </div>
+
+        <div hidden>
+          <div id="colorId">ColorMap--accent-color</div>
+          <p id="colorLabel">Picked: accent color</p>
+          <div id="colorSwatch" style="height: 30px; background-color: rgb(0, 0, 0)"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-premade" data-panel="premade">
+        <div class="grid" id="presetGrid">
+          <div class="preset">
+            <div class="blob" style="--c: #1083fe"><b>Default</b></div>
+            <div class="modes">
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Default-light"
+                value="Default|light"
+                aria-label="Default light"
+              />
+              <label class="mode" id="DefaultLight" for="preset-Default-light"
+                >light</label
+              >
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Default-dim"
+                value="Default|dim"
+                aria-label="Default dim"
+              />
+              <label class="mode" id="DefaultDim" for="preset-Default-dim">dim</label>
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Default-dark"
+                value="Default|dark"
+                aria-label="Default dark"
+              />
+              <label class="mode" id="DefaultDark" for="preset-Default-dark"
+                >dark</label
+              >
             </div>
           </div>
-          <div class="row">
-            <div class="col p-0">
-              <button class="w-100 h-100 btn btn-outline-light d-flex align-items-center justify-content-left"
-                name="ColorMap--content-warnings">
-                <svg width="30" height="30" id="ColorMap--content-warnings">
-                  <circle r="10" cx="15" cy="15" stroke="white" stroke-width="2"></circle>
-                </svg>
-                <span class="m-1">Content Warnings</span>
-              </button>
-            </div>
-            <div class="col p-0">
-              <button class="w-100 h-100 btn btn-outline-light d-flex align-items-center justify-content-left"
-                name="ColorMap--content-warnings-hover">
-                <svg width="30" height="30" id="ColorMap--content-warnings-hover">
-                  <circle r="10" cx="15" cy="15" stroke="white" stroke-width="2"></circle>
-                </svg>
-                <span class="m-1">Hover</span>
-              </button>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col p-0">
-              <button class="w-100 h-100 btn btn-outline-light d-flex align-items-center justify-content-left"
-                name="ColorMap--text-primary">
-                <svg width="30" height="30" id="ColorMap--text-primary">
-                  <circle r="10" cx="15" cy="15" stroke="white" stroke-width="2"></circle>
-                </svg>
-                <span class="m-1">Text Primary</span>
-              </button>
-            </div>
-            <div class="col p-0">
-              <button class="w-100 h-100 btn btn-outline-light d-flex align-items-center justify-content-left"
-                name="ColorMap--text-secondary">
-                <svg width="30" height="30" id="ColorMap--text-secondary">
-                  <circle r="10" cx="15" cy="15" stroke="white" stroke-width="2"></circle>
-                </svg>
-                <span class="m-1">Secondary</span>
-              </button>
+
+          <div class="preset">
+            <div class="blob" style="--c: #ff008e"><b>Pink</b></div>
+            <div class="modes">
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Pink-light"
+                value="Pink|light"
+                aria-label="Pink light"
+              />
+              <label class="mode" id="PinkLight" for="preset-Pink-light">light</label>
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Pink-dim"
+                value="Pink|dim"
+                aria-label="Pink dim"
+              />
+              <label class="mode" id="PinkDim" for="preset-Pink-dim">dim</label>
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Pink-dark"
+                value="Pink|dark"
+                aria-label="Pink dark"
+              />
+              <label class="mode" id="PinkDark" for="preset-Pink-dark">dark</label>
             </div>
           </div>
-          <div class="row">
-            <div class="col p-0">
-              <button class="w-100 h-100 btn btn-outline-light d-flex align-items-center justify-content-left"
-                name="ColorMap--butterfly-icon">
-                <svg width="30" height="30" id="ColorMap--butterfly-icon">
-                  <circle r="10" cx="15" cy="15" stroke="white" stroke-width="2"></circle>
-                </svg>
-                <span class="m-1">Icons</span>
-              </button>
-            </div>
-            <div class="col p-0">
-              <button class="w-100 h-100 btn btn-outline-light d-flex align-items-center justify-content-left"
-                name="ColorMap--background">
-                <svg width="30" height="30" id="ColorMap--background">
-                  <circle r="10" cx="15" cy="15" stroke="white" stroke-width="2"></circle>
-                </svg>
-                <span class="m-1">Background</span>
-              </button>
+
+          <div class="preset">
+            <div class="blob" style="--c: #f900f4"><b>Fuchsia</b></div>
+            <div class="modes">
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Fuchsia-light"
+                value="Fuchsia|light"
+                aria-label="Fuchsia light"
+              />
+              <label class="mode" id="FuchsiaLight" for="preset-Fuchsia-light"
+                >light</label
+              >
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Fuchsia-dim"
+                value="Fuchsia|dim"
+                aria-label="Fuchsia dim"
+              />
+              <label class="mode" id="FuchsiaDim" for="preset-Fuchsia-dim">dim</label>
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Fuchsia-dark"
+                value="Fuchsia|dark"
+                aria-label="Fuchsia dark"
+              />
+              <label class="mode" id="FuchsiaDark" for="preset-Fuchsia-dark"
+                >dark</label
+              >
             </div>
           </div>
-          <div class="row">
-            <div class="col p-0">
-              <button class="w-100 h-100 btn btn-outline-light d-flex align-items-center justify-content-left"
-                name="ColorMap--border-color">
-                <svg width="30" height="30" id="ColorMap--border-color">
-                  <circle r="10" cx="15" cy="15" stroke="white" stroke-width="2"></circle>
-                </svg>
-                <span class="m-1">Border Color</span>
-              </button>
+
+          <div class="preset">
+            <div class="blob" style="--c: #c000fc"><b>Purple</b></div>
+            <div class="modes">
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Purple-light"
+                value="Purple|light"
+                aria-label="Purple light"
+              />
+              <label class="mode" id="PurpleLight" for="preset-Purple-light"
+                >light</label
+              >
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Purple-dim"
+                value="Purple|dim"
+                aria-label="Purple dim"
+              />
+              <label class="mode" id="PurpleDim" for="preset-Purple-dim">dim</label>
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Purple-dark"
+                value="Purple|dark"
+                aria-label="Purple dark"
+              />
+              <label class="mode" id="PurpleDark" for="preset-Purple-dark">dark</label>
             </div>
-            <div class="col p-0">
-              <button class="w-100 h-100 btn btn-outline-light d-flex align-items-center justify-content-left"
-                name="ColorMap--main-button-text">
-                <svg width="30" height="30" id="ColorMap--main-button-text">
-                  <circle r="10" cx="15" cy="15" stroke="white" stroke-width="2"></circle>
-                </svg>
-                <span class="m-1">Main button text</span>
-              </button>
+          </div>
+
+          <div class="preset">
+            <div class="blob" style="--c: #02bc71"><b>ColdGreen</b></div>
+            <div class="modes">
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-ColdGreen-light"
+                value="ColdGreen|light"
+                aria-label="ColdGreen light"
+              />
+              <label class="mode" id="ColdGreenLight" for="preset-ColdGreen-light"
+                >light</label
+              >
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-ColdGreen-dim"
+                value="ColdGreen|dim"
+                aria-label="ColdGreen dim"
+              />
+              <label class="mode" id="ColdGreenDim" for="preset-ColdGreen-dim"
+                >dim</label
+              >
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-ColdGreen-dark"
+                value="ColdGreen|dark"
+                aria-label="ColdGreen dark"
+              />
+              <label class="mode" id="ColdGreenDark" for="preset-ColdGreen-dark"
+                >dark</label
+              >
+            </div>
+          </div>
+
+          <div class="preset">
+            <div class="blob" style="--c: #02a003"><b>Green</b></div>
+            <div class="modes">
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Green-light"
+                value="Green|light"
+                aria-label="Green light"
+              />
+              <label class="mode" id="GreenLight" for="preset-Green-light">light</label>
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Green-dim"
+                value="Green|dim"
+                aria-label="Green dim"
+              />
+              <label class="mode" id="GreenDim" for="preset-Green-dim">dim</label>
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Green-dark"
+                value="Green|dark"
+                aria-label="Green dark"
+              />
+              <label class="mode" id="GreenDark" for="preset-Green-dark">dark</label>
+            </div>
+          </div>
+
+          <div class="preset">
+            <div class="blob" style="--c: #8b7c07"><b>Khaki</b></div>
+            <div class="modes">
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Khaki-light"
+                value="Khaki|light"
+                aria-label="Khaki light"
+              />
+              <label class="mode" id="KhakiLight" for="preset-Khaki-light">light</label>
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Khaki-dim"
+                value="Khaki|dim"
+                aria-label="Khaki dim"
+              />
+              <label class="mode" id="KhakiDim" for="preset-Khaki-dim">dim</label>
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Khaki-dark"
+                value="Khaki|dark"
+                aria-label="Khaki dark"
+              />
+              <label class="mode" id="KhakiDark" for="preset-Khaki-dark">dark</label>
+            </div>
+          </div>
+
+          <div class="preset">
+            <div class="blob" style="--c: #e54400"><b>Tarocco</b></div>
+            <div class="modes">
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Tarocco-light"
+                value="Tarocco|light"
+                aria-label="Tarocco light"
+              />
+              <label class="mode" id="TaroccoLight" for="preset-Tarocco-light"
+                >light</label
+              >
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Tarocco-dim"
+                value="Tarocco|dim"
+                aria-label="Tarocco dim"
+              />
+              <label class="mode" id="TaroccoDim" for="preset-Tarocco-dim"
+                >dim</label
+              >
+              <input
+                class="sr"
+                type="radio"
+                name="preset"
+                id="preset-Tarocco-dark"
+                value="Tarocco|dark"
+                aria-label="Tarocco dark"
+              />
+              <label class="mode" id="TaroccoDark" for="preset-Tarocco-dark"
+                >dark</label
+              >
             </div>
           </div>
         </div>
 
-        <div>
-          <div class="d-flex justify-content-left">
-            <div class="d-none" id="colorId">ColorMap--accent-color</div>
-            <p id="colorLabel">Picked: accent color</p>
+        <!-- rainbow is a switch, not a preset: it stays on next to any palette -->
+        <div class="rbwrap">
+          <input class="sr" type="checkbox" id="rainbow" />
+          <label class="rb" for="rainbow"><span>Rainbow</span></label>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-export" data-panel="export">
+        <div class="blk">
+          <h3>Saved themes</h3>
+          <div class="ln">
+            <span class="lb">№1</span
+            ><span
+              ><button class="btn" id="save-theme-1">Save</button>
+              <button class="btn" id="set-theme-1">Set</button></span
+            >
           </div>
-          <div id="colorSwatch" style="height: 30px; background-color: rgb(0,0,0);">
+          <div class="ln">
+            <span class="lb">№2</span
+            ><span
+              ><button class="btn" id="save-theme-2">Save</button>
+              <button class="btn" id="set-theme-2">Set</button></span
+            >
+          </div>
+        </div>
+        <div class="blk blk--grow">
+          <h3>Export</h3>
+          <div class="ln">
+            <span class="lb">Share string</span
+            ><button class="btn" id="export-button">
+              Export <span id="copy-export-button"></span></button
+            >
+          </div>
+          <textarea class="ta" id="export-text-area" readonly></textarea>
+          <h3 style="margin-top: 12px">Import</h3>
+          <textarea
+            class="ta"
+            id="import-text-area"
+            placeholder="Paste a share string"
+          ></textarea>
+          <div class="ln" style="justify-content: flex-end">
+            <button class="btn" id="import-button">Import</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="dock" id="dock">
+        <div class="dock-body">
+          <input
+            class="hexIn"
+            id="hex"
+            value="#1083FE"
+            maxlength="7"
+            pattern="^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$"
+            spellcheck="false"
+            autocomplete="off"
+            aria-label="Hex value"
+          />
+
+          <div class="sliders" id="slidersRgb">
+            <label class="sld"
+              ><span class="k">R</span
+              ><input
+                type="range"
+                id="red"
+                min="0"
+                max="255"
+                step="1"
+                aria-label="Red" /><output
+                class="num"
+                id="redValue"
+                aria-label="Red value"
+            ></output></label>
+            <label class="sld"
+              ><span class="k">G</span
+              ><input
+                type="range"
+                id="green"
+                min="0"
+                max="255"
+                step="1"
+                aria-label="Green" /><output
+                class="num"
+                id="greenValue"
+                aria-label="Green value"
+            ></output></label>
+            <label class="sld"
+              ><span class="k">B</span
+              ><input
+                type="range"
+                id="blue"
+                min="0"
+                max="255"
+                step="1"
+                aria-label="Blue" /><output
+                class="num"
+                id="blueValue"
+                aria-label="Blue value"
+            ></output></label>
           </div>
 
-          <ul class="nav nav-tabs d-flex w-100" id="colorTab">
-            <li class="nav-item flex-grow-1">
-              <button class="nav-link active w-100" id="rgb-tab" data-bs-toggle="tab" data-bs-target="#rgb-tab-pane"
-                type="button" aria-controls="rgb-tab-pane" aria-selected="true">RGB</button>
-            </li>
-            <li class="nav-item flex-grow-1">
-              <button class="nav-link w-100" id="hsl-tab" data-bs-toggle="tab" data-bs-target="#hsl-tab-pane"
-                type="button" aria-controls="profile-tab-pane" aria-selected="false">HSL</button>
-            </li>
-            <li class="nav-item flex-grow-1">
-              <button class="nav-link w-100" id="hex-tab" data-bs-toggle="tab" data-bs-target="#hex-tab-pane"
-                type="button" aria-controls="contact-tab-pane" aria-selected="false">HEX</button>
-            </li>
-          </ul>
-          <div class="tab-content d-flex justify-content-center" id="colorTabContent">
-            <div class="tab-pane fade show active" id="rgb-tab-pane" aria-labelledby="rgb-tab" tabindex="0">
-              <table>
-                <tr>
-                  <td>Red</td>
-                  <td><input id="red" class="col" min="0" max="255" step="1" type="range" /></td>
-                  <td id="redValue"></td>
-                </tr>
-                <tr>
-                  <td class="form-label">Green</td>
-                  <td><input id="green" class="col" min="0" max="255" step="1" type="range" /></td>
-                  <td id="greenValue"></td>
-                </tr>
-                <tr>
-                  <td class="form-label">Blue</td>
-                  <td><input id="blue" class="col" min="0" max="255" step="1" type="range" /></td>
-                  <td id="blueValue"></td>
-                </tr>
-              </table>
-            </div>
-            <div class="tab-pane fade" id="hsl-tab-pane" aria-labelledby="hsl-tab" tabindex="0">
-              <table>
-                <tr>
-                  <td>Hue</td>
-                  <td><input id="hue" class="col" min="0" max="360" step="1" type="range" /></td>
-                  <td id="hueValue"></td>
-                </tr>
-                <tr>
-                  <td class="form-label">Saturation</td>
-                  <td><input id="saturation" class="col" min="0" max="100" step="1" type="range" /></td>
-                  <td id="saturationValue"></td>
-                </tr>
-                <tr>
-                  <td class="form-label">Lightness</td>
-                  <td><input id="lightness" class="col" min="0" max="100" step="1" type="range" /></td>
-                  <td id="lightnessValue"></td>
-                </tr>
-              </table>
-            </div>
-            <div class="tab-pane fade" id="hex-tab-pane" aria-labelledby="hex-tab" tabindex="0">
-              <input type="text" id="hex" pattern="^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$" maxlength="7">
-            </div>
+          <div class="sliders" id="slidersHsl">
+            <label class="sld"
+              ><span class="k">H</span
+              ><input
+                type="range"
+                id="hue"
+                min="0"
+                max="360"
+                step="1"
+                aria-label="Hue" /><output
+                class="num"
+                id="hueValue"
+                aria-label="Hue value"
+            ></output></label>
+            <label class="sld"
+              ><span class="k">S</span
+              ><input
+                type="range"
+                id="saturation"
+                min="0"
+                max="100"
+                step="1"
+                aria-label="Saturation" /><output
+                class="num"
+                id="saturationValue"
+                aria-label="Saturation value"
+            ></output></label>
+            <label class="sld"
+              ><span class="k">L</span
+              ><input
+                type="range"
+                id="lightness"
+                min="0"
+                max="100"
+                step="1"
+                aria-label="Lightness" /><output
+                class="num"
+                id="lightnessValue"
+                aria-label="Lightness value"
+            ></output></label>
+          </div>
+        </div>
+
+        <div class="fmt-h">
+          <div class="fmt" role="radiogroup" aria-label="Colour format">
+            <input
+              class="sr"
+              type="radio"
+              name="fmt"
+              id="fmt-hex"
+              value="hex"
+              checked
+            />
+            <label class="fmt-b" for="fmt-hex">HEX</label>
+            <input class="sr" type="radio" name="fmt" id="fmt-rgb" value="rgb" />
+            <label class="fmt-b" for="fmt-rgb">RGB</label>
+            <input class="sr" type="radio" name="fmt" id="fmt-hsl" value="hsl" />
+            <label class="fmt-b" for="fmt-hsl">HSL</label>
           </div>
         </div>
       </div>
-      <div class="tab-pane fade m-3" id="premade-tab-pane" aria-labelledby="premade-tab" tabindex="0">
-        <div class="row">
-          <p class="d-flex justify-content-center">Default</p>
-          <div style="min-height: 30px; background-color: rgb(16, 131, 254);"></div>
-          <button class="col btn btn-outline-light" id="DefaultLight">light</button>
-          <button class="col btn btn-outline-light" id="DefaultDim">dim</button>
-          <button class="col btn btn-outline-light" id="DefaultDark">dark</button>
-          <hr />
-        </div>
-        <div class="row">
-          <div style="min-height: 30px; background-image: linear-gradient(130deg,#ff0000 0%,#ff7f00 16%,#ffff00 32%,#00ff00 48%,#0000ff 64%,#4b0082 80%,#8f00ff 100%);"></div>
-          <input class="col form-check-input" type="checkbox" role="switch" id="rainbow" />
-          <hr />
-        </div>
-        <div class="row">
-          <div style="min-height: 30px; background-color: #ff008e;"></div>
-          <button class="col btn btn-outline-light" id="PinkLight">light</button>
-          <button class="col btn btn-outline-light" id="PinkDim">dim</button>
-          <button class="col btn btn-outline-light" id="PinkDark">dark</button>
-          <hr />
-        </div>
-        <div class="row">
-          <div style="min-height: 30px; background-color: #F900F4;"></div>
-          <button class="col btn btn-outline-light" id="FuchsiaLight">light</button>
-          <button class="col btn btn-outline-light" id="FuchsiaDim">dim</button>
-          <button class="col btn btn-outline-light" id="FuchsiaDark">dark</button>
-          <hr />
-        </div>
-        <div class="row">
-          <div style="min-height: 30px; background-color: #C000FC;"></div>
-          <button class="col btn btn-outline-light" id="PurpleLight">light</button>
-          <button class="col btn btn-outline-light" id="PurpleDim">dim</button>
-          <button class="col btn btn-outline-light" id="PurpleDark">dark</button>
-          <hr />
-        </div>
-        <div class="row">
-          <div style="min-height: 30px; background-color: #02BC71;"></div>
-          <button class="col btn btn-outline-light" id="ColdGreenLight">light</button>
-          <button class="col btn btn-outline-light" id="ColdGreenDim">dim</button>
-          <button class="col btn btn-outline-light" id="ColdGreenDark">dark</button>
-          <hr />
-        </div>
-        <div class="row">
-          <div style="min-height: 30px; background-color: #02A003;"></div>
-          <button class="col btn btn-outline-light" id="GreenLight">light</button>
-          <button class="col btn btn-outline-light" id="GreenDim">dim</button>
-          <button class="col btn btn-outline-light" id="GreenDark">dark</button>
-          <hr />
-        </div>
-        <div class="row">
-          <div style="min-height: 30px; background-color: #8B7C07;"></div>
-          <button class="col btn btn-outline-light" id="KhakiLight">light</button>
-          <button class="col btn btn-outline-light" id="KhakiDim">dim</button>
-          <button class="col btn btn-outline-light" id="KhakiDark">dark</button>
-          <hr />
-        </div>
-        <div class="row">
-          <div style="min-height: 30px; background-color: #E54400;"></div>
-          <button class="col btn btn-outline-light" id="TaroccoLight">light</button>
-          <button class="col btn btn-outline-light" id="TaroccoDim">dim</button>
-          <button class="col btn btn-outline-light" id="TaroccoDark">dark</button>
-          <hr />
-        </div>
-      </div>
-      <div class="tab-pane fade m-3" id="load-tab-pane" aria-labelledby="load-tab" tabindex="0">
-        <div class="row">
-          <div class="input-group mb-3">
-            <button class="btn btn-outline-light input-group-prepend" id="import-button">Import</button>
-            <input type="text" class="form-control" id="import-text-area" />
-          </div>
-        </div>
 
-        <div class="row">
-          <div class="input-group mb-3">
-            <button class="btn btn-outline-light input-group-prepend" id="export-button">Export</button>
-            <input type="text" class="form-control" id="export-text-area" />
-            <span class="m-2" id="copy-export-button"><svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'
-                fill='currentColor' class='bi bi-clipboard' viewBox='0 0 16 16'>
-                <path
-                  d='M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z' />
-                <path
-                  d='M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z' />
-              </svg>
-            </span>
-          </div>
-        </div>
+      <footer class="foot">
+        <a
+          href="https://forms.gle/xXn3qYcCzp2CD7ua6"
+          target="_blank"
+          rel="noopener"
+          >Feedback form</a
+        >
+        <a
+          href="https://github.com/Basedfloppa/Bsky-Color-Swapper/blob/main/extention/content_scripts/swap_pallet.js"
+          target="_blank"
+          rel="noopener"
+          >HELP WANTED</a
+        >
+      </footer>
 
-        <div class="row d-flex flex-row align-items-center">
-          <hr />
-          <p style="text-align: center;">Custom themes</p>
-
-          <div class="col">
-            <p style="text-align: center;">№1</p>
-            <div class="btn-group d-flex flex-row align-items-center">
-              <button class="btn btn-outline-success" id="save-theme-1">Save
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-floppy"
-                  viewBox="0 0 16 16">
-                  <path d="M11 2H9v3h2z" />
-                  <path
-                    d="M1.5 0h11.586a1.5 1.5 0 0 1 1.06.44l1.415 1.414A1.5 1.5 0 0 1 16 2.914V14.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 14.5v-13A1.5 1.5 0 0 1 1.5 0M1 1.5v13a.5.5 0 0 0 .5.5H2v-4.5A1.5 1.5 0 0 1 3.5 9h9a1.5 1.5 0 0 1 1.5 1.5V15h.5a.5.5 0 0 0 .5-.5V2.914a.5.5 0 0 0-.146-.353l-1.415-1.415A.5.5 0 0 0 13.086 1H13v4.5A1.5 1.5 0 0 1 11.5 7h-7A1.5 1.5 0 0 1 3 5.5V1H1.5a.5.5 0 0 0-.5.5m3 4a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5V1H4zM3 15h10v-4.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5z" />
-                </svg>
-              </button>
-              <button class="btn btn-outline-info" id="set-theme-1">Set
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                  class="bi bi-hand-index" viewBox="0 0 16 16">
-                  <path
-                    d="M6.75 1a.75.75 0 0 1 .75.75V8a.5.5 0 0 0 1 0V5.467l.086-.004c.317-.012.637-.008.816.027.134.027.294.096.448.182.077.042.15.147.15.314V8a.5.5 0 1 0 1 0V6.435l.106-.01c.316-.024.584-.01.708.04.118.046.3.207.486.43.081.096.15.19.2.259V8.5a.5.5 0 0 0 1 0v-1h.342a1 1 0 0 1 .995 1.1l-.271 2.715a2.5 2.5 0 0 1-.317.991l-1.395 2.442a.5.5 0 0 1-.434.252H6.035a.5.5 0 0 1-.416-.223l-1.433-2.15a1.5 1.5 0 0 1-.243-.666l-.345-3.105a.5.5 0 0 1 .399-.546L5 8.11V9a.5.5 0 0 0 1 0V1.75A.75.75 0 0 1 6.75 1M8.5 4.466V1.75a1.75 1.75 0 1 0-3.5 0v5.34l-1.2.24a1.5 1.5 0 0 0-1.196 1.636l.345 3.106a2.5 2.5 0 0 0 .405 1.11l1.433 2.15A1.5 1.5 0 0 0 6.035 16h6.385a1.5 1.5 0 0 0 1.302-.756l1.395-2.441a3.5 3.5 0 0 0 .444-1.389l.271-2.715a2 2 0 0 0-1.99-2.199h-.581a5 5 0 0 0-.195-.248c-.191-.229-.51-.568-.88-.716-.364-.146-.846-.132-1.158-.108l-.132.012a1.26 1.26 0 0 0-.56-.642 2.6 2.6 0 0 0-.738-.288c-.31-.062-.739-.058-1.05-.046zm2.094 2.025" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="col">
-            <p style="text-align: center;">№2</p>
-            <div class="btn-group d-flex flex-row align-items-center">
-              <button class="btn btn-outline-success" id="save-theme-2">Save
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-floppy"
-                  viewBox="0 0 16 16">
-                  <path d="M11 2H9v3h2z" />
-                  <path
-                    d="M1.5 0h11.586a1.5 1.5 0 0 1 1.06.44l1.415 1.414A1.5 1.5 0 0 1 16 2.914V14.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 14.5v-13A1.5 1.5 0 0 1 1.5 0M1 1.5v13a.5.5 0 0 0 .5.5H2v-4.5A1.5 1.5 0 0 1 3.5 9h9a1.5 1.5 0 0 1 1.5 1.5V15h.5a.5.5 0 0 0 .5-.5V2.914a.5.5 0 0 0-.146-.353l-1.415-1.415A.5.5 0 0 0 13.086 1H13v4.5A1.5 1.5 0 0 1 11.5 7h-7A1.5 1.5 0 0 1 3 5.5V1H1.5a.5.5 0 0 0-.5.5m3 4a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5V1H4zM3 15h10v-4.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5z" />
-                </svg>
-              </button>
-              <button class="btn btn-outline-info" id="set-theme-2">Set
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                  class="bi bi-hand-index" viewBox="0 0 16 16">
-                  <path
-                    d="M6.75 1a.75.75 0 0 1 .75.75V8a.5.5 0 0 0 1 0V5.467l.086-.004c.317-.012.637-.008.816.027.134.027.294.096.448.182.077.042.15.147.15.314V8a.5.5 0 1 0 1 0V6.435l.106-.01c.316-.024.584-.01.708.04.118.046.3.207.486.43.081.096.15.19.2.259V8.5a.5.5 0 0 0 1 0v-1h.342a1 1 0 0 1 .995 1.1l-.271 2.715a2.5 2.5 0 0 1-.317.991l-1.395 2.442a.5.5 0 0 1-.434.252H6.035a.5.5 0 0 1-.416-.223l-1.433-2.15a1.5 1.5 0 0 1-.243-.666l-.345-3.105a.5.5 0 0 1 .399-.546L5 8.11V9a.5.5 0 0 0 1 0V1.75A.75.75 0 0 1 6.75 1M8.5 4.466V1.75a1.75 1.75 0 1 0-3.5 0v5.34l-1.2.24a1.5 1.5 0 0 0-1.196 1.636l.345 3.106a2.5 2.5 0 0 0 .405 1.11l1.433 2.15A1.5 1.5 0 0 0 6.035 16h6.385a1.5 1.5 0 0 0 1.302-.756l1.395-2.441a3.5 3.5 0 0 0 .444-1.389l.271-2.715a2 2 0 0 0-1.99-2.199h-.581a5 5 0 0 0-.195-.248c-.191-.229-.51-.568-.88-.716-.364-.146-.846-.132-1.158-.108l-.132.012a1.26 1.26 0 0 0-.56-.642 2.6 2.6 0 0 0-.738-.288c-.31-.062-.739-.058-1.05-.046zm2.094 2.025" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <script src="options.js"></script>
     </div>
-
-    <div class="row justify-content-center">
-      <div class="col">
-        <a href="https://forms.gle/xXn3qYcCzp2CD7ua6" target="_blank">Feedback form</a>
-      </div>
-      <div class="col">
-        <a href="https://github.com/Basedfloppa/Bsky-Color-Swapper/blob/main/extention/content_scripts/swap_pallet.js"
-          target="_blank">HELP WANTED</a>
-      </div>
-    </div>
-  </div>
-</body>
-
+  </body>
 </html>
