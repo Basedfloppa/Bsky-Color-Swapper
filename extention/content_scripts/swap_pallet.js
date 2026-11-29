@@ -3,6 +3,8 @@ const theme = {
     accent: ["#006AFF", "rgb(0, 106, 255)", "#0059D6"],
     accent_hover: ["rgb(0, 89, 214)", "rgb(117, 175, 255)"],
 
+    alt_text_background: ["rgba(0, 0, 0, 0.5)", "rgba(0, 0, 0, 0)"],
+
     background: ["rgb(255, 255, 255)", "rgb(229, 240, 255)"],
 
     border: ["rgb(220, 226, 234)", "rgb(192, 202, 216)", "rgb(168, 204, 255)", "#DCE2EA", "rgb(204, 225, 255)"],
@@ -19,6 +21,8 @@ const theme = {
     accent: ["#006AFF","rgb(0, 106, 255)", "#75AFFF"],
     accent_hover: ["rgb(66, 145, 255)", "rgb(0, 72, 173)"],
 
+    alt_text_background: ["rgba(0, 0, 0, 0.5)", "rgba(0, 0, 0, 0)"],
+
     background: ["rgb(0, 0, 0)"],
 
     border: ["rgb(35, 46, 62)", "rgb(0, 40, 97)", "rgb(49, 63, 84)", "rgb(0, 57, 138)", "#232E3E"],
@@ -34,6 +38,8 @@ const theme = {
   dim: {
     accent: ["#0F73FF", "rgb(15, 115, 255)", "rgb(25, 118, 210)", "#80B5FF"],
     accent_hover: ["rgb(77, 151, 255)", "rgb(10, 82, 184)"],
+
+    alt_text_background: ["rgba(0, 0, 0, 0.5)", "rgba(0, 0, 0, 0)"],
 
     background: ["rgb(21, 29, 40)"],
 
@@ -85,7 +91,8 @@ async function applyTheme(colorMap) {
           --text-primary-change: ${sanitizeColor(colorMap["--text-primary"])};
           --text-secondary-change: ${sanitizeColor(colorMap["--text-secondary"])};
           --border-color-change: ${sanitizeColor(colorMap["--border-color"])};
-          --main-button-text: ${sanitizeColor(colorMap["--main-button-text"])}
+          --main-button-text: ${sanitizeColor(colorMap["--main-button-text"])};
+          --alt-text-background: ${sanitizeColor(colorMap["--alt-text-background"])};
       }
     `;
 
@@ -128,7 +135,8 @@ async function applyTheme(colorMap) {
     pickedTheme.text_primary.map(v => `div > button > div[style*="color: ${v}"]`).join(",\n") + `{ color: var(--main-button-text) !important; }`,
 
     'div[style*="background-image: linear-gradient(135deg, rgb(90, 113, 250), rgb(0, 133, 255))"] { background-image: linear-gradient(0deg, var(--accent-color), var(--accent-color)) !important;}',
-    'div.r-kemksi { background: var(--background-change) !important; }', // Specific override for alt text background
+    
+    cssMatch("background-color", pickedTheme.alt_text_background, "background-color: var(--alt-text-background) !important;"),
 
     cssMatch("background-image", 
       pickedTheme.background.map(v => 

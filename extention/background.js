@@ -15,6 +15,7 @@ const COLOR_KEYS = [
   "ColorMap--text-secondary",
   "ColorMap--border-color",
   "ColorMap--main-button-text",
+  "ColorMap--alt-text-background",
 ];
 
 //#region Helpers
@@ -230,6 +231,7 @@ function init() {
         "ColorMap--text-secondary": "#c7b3cf",
         "ColorMap--border-color": "#452f55",
         "ColorMap--main-button-text": "#f6f6f8",
+        "ColorMap--alt-text-background": "#211428",
         "rainbow": false,
         "rainbowTimerId": 0,
         "baseRainbowTheme": {},
@@ -252,6 +254,7 @@ async function getMap() {
         "ColorMap--text-secondary",
         "ColorMap--border-color",
         "ColorMap--main-button-text",
+        "ColorMap--alt-text-background",
       ],
       (result) => {
         if (browserApi.runtime.lastError) {
@@ -270,6 +273,7 @@ async function getMap() {
           "--text-secondary": result["ColorMap--text-secondary"] || "#c7b3cf",
           "--border-color": result["ColorMap--border-color"] || "#452f55",
           "--main-button-text": result["ColorMap--main-button-text"] || "#f6f6f8",
+          "--alt-text-background": result["ColorMap--alt-text-background"] || "#211428",
         };
 
         resolve(colorMap);
