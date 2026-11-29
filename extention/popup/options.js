@@ -6,6 +6,7 @@ const elements = {
     hue: document.getElementById("hue"),
     saturation: document.getElementById("saturation"),
     lightness: document.getElementById("lightness"),
+    alpha: document.getElementById("alpha"),
   },
   values: {
     redVal: document.getElementById("redValue"),
@@ -14,6 +15,7 @@ const elements = {
     hueVal: document.getElementById("hueValue"),
     saturationVal: document.getElementById("saturationValue"),
     lightnessVal: document.getElementById("lightnessValue"),
+    alphaVal: document.getElementById("alphaValue"),
   },
   rainbow: document.getElementById("rainbow"),
   hex: document.getElementById("hex"),
@@ -145,33 +147,63 @@ function getStorageValue(key) {
   });
 }
 
+// A colour stays "rgb(...)"/"hsl(...)" while it is opaque; alpha is written out
+// only below 1, so themes saved before RGBA/HSLA keep their exact form.
+function cssColor(name, channels, alpha) {
+  return alpha < 1 ? `${name}a(${channels}, ${alpha})` : `${name}(${channels})`;
+}
+
+// Alpha is edited in one place, so every format shows it the same way.
+function showAlpha(alpha) {
+  const value = Math.round(Math.min(1, Math.max(0, Number(alpha))) * 100) / 100;
+  elements.sliders.alpha.value = value;
+  elements.values.alphaVal.textContent = value;
+}
+
 // Update input values
-function updateColor() {
+function updateColor(event) {
   const activeTab = document.querySelector('input[name="fmt"]:checked')?.value;
+  // typing in the hex field owns the colour, including the alpha it carries
+  const typingHex = event && event.target === elements.hex;
+  let alpha = elements.sliders.alpha.value;
   let color = "";
 
   switch (activeTab) {
-    case "rgb":
-      color = `rgb(${elements.sliders.red.value}, ${elements.sliders.green.value}, ${elements.sliders.blue.value})`;
+    case "rgba":
+      color = cssColor(
+        "rgb",
+        `${elements.sliders.red.value}, ${elements.sliders.green.value}, ${elements.sliders.blue.value}`,
+        alpha
+      );
       updateRgbVal();
       break;
-    case "hsl":
-      let hslRgb = convertToRgb(
-        `hsl(${elements.sliders.hue.value}, ${elements.sliders.saturation.value}%, ${elements.sliders.lightness.value}%)`
+    case "hsla":
+      color = cssColor(
+        "hsl",
+        `${elements.sliders.hue.value}, ${elements.sliders.saturation.value}%, ${elements.sliders.lightness.value}%`,
+        alpha
       );
-      if (!hslRgb) hslRgb = { r: 0, g: 0, b: 0 };
-      color = `rgb(${hslRgb.r}, ${hslRgb.g}, ${hslRgb.b})`;
       updateHslVal();
       break;
-    case "hex":
-      let hexRgb = convertToRgb(elements.hex.value);
-      if (!hexRgb) hexRgb = { r: 0, g: 0, b: 0 };
-      color = `rgb(${hexRgb.r}, ${hexRgb.g}, ${hexRgb.b})`;
+    case "hex": {
+      const hexRgb =
+        convertToRgb(elements.hex.value) || { r: 0, g: 0, b: 0, a: 1 };
+      // a typed hex owns its alpha; a moved slider owns it instead
+      if (typingHex) alpha = hexRgb.a;
+      setSliders(hexRgb);
+      color = rgbToHex(hexRgb.r, hexRgb.g, hexRgb.b, alpha);
+      // the slider writes the eight-digit form back; typing must not fight the caret
+      if (!typingHex) elements.hex.value = color;
       break;
+    }
   }
 
-  // the bars follow the colour being edited, whichever format produced it
-  paintTracks(convertToRgb(color) || { r: 0, g: 0, b: 0 });
+  const rgb = convertToRgb(color) || { r: 0, g: 0, b: 0, a: 1 };
+  showAlpha(alpha);
+  // the field and the bars follow the colour, whichever format produced it
+  if (activeTab !== "hex")
+    elements.hex.value = rgbToHex(rgb.r, rgb.g, rgb.b, rgb.a);
+  paintTracks(rgb);
 
   // Handle errors for incorrectly initialized elements
   if (!elements.colorId.textContent) return;
@@ -182,6 +214,18 @@ function updateColor() {
   browserApi.runtime.sendMessage({ type: "applyTheme" });
 }
 
+// The tabs all show one colour, so they all read the same sliders.
+function setSliders({ r, g, b }, hsl = rgbToHsl(r, g, b)) {
+  elements.sliders.red.value = r;
+  elements.sliders.green.value = g;
+  elements.sliders.blue.value = b;
+  updateRgbVal();
+  elements.sliders.hue.value = hsl.h;
+  elements.sliders.saturation.value = hsl.s;
+  elements.sliders.lightness.value = hsl.l;
+  updateHslVal();
+}
+
 // Change input values and color
 async function setColor(id) {
   id = id ?? elements.colorId.textContent;
@@ -190,25 +234,22 @@ async function setColor(id) {
   if (row) row.checked = true;
 
   let color = (await getStorageValue(id)) || "rgb(0,0,0)";
-  const colorRgb = convertToRgb(color) || { r: "0", g: "0", b: "0" };
+  const colorRgb = convertToRgb(color) || { r: "0", g: "0", b: "0", a: 1 };
 
   elements.colorLabel.textContent = `Picked: ${id
     .replace("ColorMap--", " ")
     .replaceAll("-", " ")}`;
-  elements.swatch.style.backgroundColor = `rgb(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b})`;
+  // the stored string is CSS already, so rgba/hsla/8-digit hex keep their alpha
+  elements.swatch.style.backgroundColor = color;
 
-  elements.sliders.red.value = colorRgb.r;
-  elements.sliders.green.value = colorRgb.g;
-  elements.sliders.blue.value = colorRgb.b;
-  updateRgbVal();
+  // an hsla value keeps the H/S/L that was typed; anything else is measured
+  setSliders(
+    colorRgb,
+    parseHslString(color) || rgbToHsl(colorRgb.r, colorRgb.g, colorRgb.b)
+  );
 
-  const hslColor = rgbToHsl(colorRgb.r, colorRgb.g, colorRgb.b);
-  elements.sliders.hue.value = hslColor.h;
-  elements.sliders.saturation.value = hslColor.s;
-  elements.sliders.lightness.value = hslColor.l;
-  updateHslVal();
-
-  elements.hex.value = rgbToHex(colorRgb.r, colorRgb.g, colorRgb.b);
+  showAlpha(colorRgb.a);
+  elements.hex.value = rgbToHex(colorRgb.r, colorRgb.g, colorRgb.b, colorRgb.a);
   paintTracks(colorRgb);
 }
 
@@ -282,6 +323,12 @@ function paintTracks(rgb) {
     `hsl(${h} ${s}% 0%)`,
     `hsl(${h} ${s}% 50%)`,
     `hsl(${h} ${s}% 100%)`
+  );
+  // transparent -> the colour itself, so the bar reads as "how solid"
+  paint(
+    elements.sliders.alpha,
+    `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`,
+    `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`
   );
 }
 
@@ -609,7 +656,7 @@ function decompress(length, resetValue, getNextValue) {
 
 // #region Colors
 
-// Convert Hex to RGB
+// Convert Hex to RGB; an eight-digit value carries its own alpha
 function hexToRgb(hex) {
   hex = hex.replace(/^#/, "");
   if (hex.length === 3) {
@@ -618,25 +665,27 @@ function hexToRgb(hex) {
       .map((c) => c + c)
       .join("");
   }
-  const bigint = parseInt(hex, 16);
+  const alpha = hex.length === 8 ? parseInt(hex.slice(6, 8), 16) / 255 : 1;
+  const bigint = parseInt(hex.slice(0, 6), 16);
   return {
     r: (bigint >> 16) & 255,
     g: (bigint >> 8) & 255,
     b: bigint & 255,
+    a: alpha,
   };
 }
 
-// Convert RGB to Hex
-function rgbToHex(r, g, b) {
-  return (
+// Convert RGB to Hex — eight digits once the colour is not fully opaque
+function rgbToHex(r, g, b, a = 1) {
+  const hex =
     "#" +
     [r, g, b]
       .map((x) => {
-        const hex = x.toString(16);
-        return hex.length === 1 ? "0" + hex : hex;
+        const channel = x.toString(16);
+        return channel.length === 1 ? "0" + channel : channel;
       })
-      .join("")
-  );
+      .join("");
+  return a < 1 ? hex + Math.round(a * 255).toString(16).padStart(2, "0") : hex;
 }
 
 // Convert HSL to RGB
@@ -692,25 +741,29 @@ function hexToHsl(hex) {
   return rgbToHsl(r, g, b);
 }
 
-// Parse an RGB string to RGB object
+// Parse an RGB(A) string to RGB object
 function parseRgbString(rgbString) {
-  const match = rgbString.match(/\d+/g);
+  const match = rgbString.match(/[\d.]+/g);
   if (!match) return null;
   return {
     r: parseInt(match[0]),
     g: parseInt(match[1]),
     b: parseInt(match[2]),
+    a: match[3] === undefined ? 1 : parseFloat(match[3]),
   };
 }
 
-// Parse an HSL string to HSL object
+// Parse an HSL(A) string to HSL object
 function parseHslString(hslString) {
-  const match = hslString.match(/hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)/);
+  const match = hslString.match(
+    /hsla?\((\d+),\s*(\d+)%,\s*(\d+)%(?:,\s*([\d.]+))?/
+  );
   if (!match) return null;
   return {
     h: parseInt(match[1]),
     s: parseInt(match[2]),
     l: parseInt(match[3]),
+    a: match[4] === undefined ? 1 : parseFloat(match[4]),
   };
 }
 
@@ -719,9 +772,9 @@ function convertToRgb(color) {
   if (!color || typeof color !== "string") return null;
 
   if (color.startsWith("hsl")) {
-    const match = color.match(/(\d+),\s*(\d+)%,\s*(\d+)%/);
-    if (!match) return null;
-    return hslToRgb(parseInt(match[1]), parseInt(match[2]), parseInt(match[3]));
+    const hsl = parseHslString(color);
+    if (!hsl) return null;
+    return { ...hslToRgb(hsl.h, hsl.s, hsl.l), a: hsl.a };
   } else if (color.startsWith("#")) {
     return hexToRgb(color);
   } else if (color.startsWith("rgb")) {

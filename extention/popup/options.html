@@ -539,11 +539,11 @@
             class="hexIn"
             id="hex"
             value="#1083FE"
-            maxlength="7"
-            pattern="^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$"
+            maxlength="9"
+            pattern="^#([A-Fa-f0-9]{8}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$"
             spellcheck="false"
             autocomplete="off"
-            aria-label="Hex value"
+            aria-label="Hex value, six or eight digits"
           />
 
           <div class="sliders" id="slidersRgb">
@@ -629,6 +629,21 @@
                 aria-label="Lightness value"
             ></output></label>
           </div>
+
+          <label class="sld a-sld"
+            ><span class="k">A</span
+            ><input
+              type="range"
+              id="alpha"
+              min="0"
+              max="1"
+              step="0.01"
+              value="1"
+              aria-label="Alpha" /><output
+              class="num"
+              id="alphaValue"
+              aria-label="Alpha value"
+          ></output></label>
         </div>
 
         <div class="fmt-h">
@@ -642,10 +657,10 @@
               checked
             />
             <label class="fmt-b" for="fmt-hex">HEX</label>
-            <input class="sr" type="radio" name="fmt" id="fmt-rgb" value="rgb" />
-            <label class="fmt-b" for="fmt-rgb">RGB</label>
-            <input class="sr" type="radio" name="fmt" id="fmt-hsl" value="hsl" />
-            <label class="fmt-b" for="fmt-hsl">HSL</label>
+            <input class="sr" type="radio" name="fmt" id="fmt-rgba" value="rgba" />
+            <label class="fmt-b" for="fmt-rgba">RGBA</label>
+            <input class="sr" type="radio" name="fmt" id="fmt-hsla" value="hsla" />
+            <label class="fmt-b" for="fmt-hsla">HSLA</label>
           </div>
         </div>
       </div>

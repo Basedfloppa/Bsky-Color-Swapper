@@ -39,11 +39,14 @@ function hexToRgb(hex) {
   if (hex.length === 3) {
     hex = hex.split("").map((c) => c + c).join("");
   }
-  const bigint = parseInt(hex, 16);
+  // eight digits carry their own alpha, so parseInt must not swallow them
+  const alpha = hex.length === 8 ? parseInt(hex.slice(6, 8), 16) / 255 : 1;
+  const bigint = parseInt(hex.slice(0, 6), 16);
   return {
     r: (bigint >> 16) & 255,
     g: (bigint >> 8) & 255,
     b: bigint & 255,
+    a: alpha,
   };
 }
 
@@ -93,34 +96,45 @@ function hslToRgb(h, s, l) {
 }
 
 function parseRgbString(rgbString) {
-  const match = rgbString && rgbString.match(/\d+/g);
+  const match = rgbString && rgbString.match(/[\d.]+/g);
   if (!match) return null;
   return {
     r: parseInt(match[0]),
     g: parseInt(match[1]),
     b: parseInt(match[2]),
+    a: match[3] === undefined ? 1 : parseFloat(match[3]),
   };
 }
 
 function parseHslString(hslString) {
   const match =
     hslString &&
-    hslString.match(/hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)/);
+    hslString.match(/hsla?\((\d+),\s*(\d+)%,\s*(\d+)%(?:,\s*([\d.]+))?/);
   if (!match) return null;
   return {
     h: parseInt(match[1]),
     s: parseInt(match[2]),
     l: parseInt(match[3]),
+    a: match[4] === undefined ? 1 : parseFloat(match[4]),
   };
+}
+
+// hsl keeps its alpha: a transparent colour must not turn solid (or black)
+function hslToCssString({ h, s, l, a = 1 }) {
+  const alpha = Math.round(a * 100) / 100;
+  return alpha < 1
+    ? `hsla(${h}, ${s}%, ${l}%, ${alpha})`
+    : `hsl(${h}, ${s}%, ${l}%)`;
 }
 
 function convertToRgb(color) {
   if (!color || typeof color !== "string") return null;
+  if (color.trim() === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
 
   if (color.startsWith("hsl")) {
-    const match = color.match(/(\d+),\s*(\d+)%,\s*(\d+)%/);
-    if (!match) return null;
-    return hslToRgb(parseInt(match[1]), parseInt(match[2]), parseInt(match[3]));
+    const hsl = parseHslString(color);
+    if (!hsl) return null;
+    return { ...hslToRgb(hsl.h, hsl.s, hsl.l), a: hsl.a };
   } else if (color.startsWith("#")) {
     return hexToRgb(color);
   } else if (color.startsWith("rgb")) {
@@ -148,14 +162,16 @@ async function advanceRainbow() {
     let hsl;
 
     if (typeof color === "string" && color.startsWith("hsl")) {
-      hsl = parseHslString(color) || { h: 0, s: 0, l: 0 };
+      hsl = parseHslString(color) || { h: 0, s: 0, l: 0, a: 1 };
     } else {
-      const rgb = convertToRgb(color) || { r: 0, g: 0, b: 0 };
-      hsl = rgbToHsl(rgb.r, rgb.g, rgb.b) || { h: 0, s: 0, l: 0 };
+      const rgb = convertToRgb(color) || { r: 0, g: 0, b: 0, a: 1 };
+      // rotating the hue must not make a transparent colour opaque again
+      const base = rgbToHsl(rgb.r, rgb.g, rgb.b) || { h: 0, s: 0, l: 0 };
+      hsl = { ...base, a: rgb.a ?? 1 };
     }
 
     hsl.h = (hsl.h + 2) % 360;
-    const hslString = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+    const hslString = hslToCssString(hsl);
     await setStorageValue({ [key]: hslString });
   }
 
@@ -173,10 +189,10 @@ async function startRainbow() {
       let color = (await getStorageValue(key)) || "#000000";
       baseRainbowTheme[key] = color;
 
-      const rgb = convertToRgb(color) || { r: 0, g: 0, b: 0 };
+      const rgb = convertToRgb(color) || { r: 0, g: 0, b: 0, a: 1 };
       const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
       await setStorageValue({
-        [key]: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`,
+        [key]: hslToCssString({ ...hsl, a: rgb.a ?? 1 }),
       });
     }
     await setStorageValue({ baseRainbowTheme });

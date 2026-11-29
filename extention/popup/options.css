@@ -78,11 +78,13 @@ body {
   overflow: hidden;
   background: var(--bg);
 
-  /* The dock floats over the panel and never changes size: 76px body + 34px
-     format row (28 + 6) + 20px padding + 1px border. The custom panel reserves
-     exactly this much, otherwise its last rows end up under the dock.
-     Recompute if .dock, .dock-body or .fmt-h change. */
-  --dock-h: 131px;
+  /* The dock floats over the panel: 103px body (the 76px channel area + the
+     27px alpha row) + 34px format row (28 + 6) + 20px padding + 1px border.
+     HEX drops the alpha row, so the dock is 27px shorter there (131px, set
+     below). The custom panel reserves exactly the current height, otherwise
+     its last rows end up under the dock.
+     Recompute if .dock, .dock-body, .a-sld or .fmt-h change. */
+  --dock-h: 158px;
 
   @media (min-width: 420px) {
     border-radius: 10px;
@@ -199,7 +201,9 @@ body {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 34px;
+  /* eleven rows share the 368px above the dock: (528 - 158) / 11 ≈ 33.4, so the
+     floor has to sit at 33 or the last row lands under the dock */
+  min-height: 33px;
   padding: 0 15px;
   border-bottom: 1px solid #202227;
   color: var(--fg);
@@ -270,9 +274,24 @@ svg.sw {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 10px;
   height: 28px;
   margin-top: 6px;
+}
+
+/* alpha is the fourth channel row: same 22px height and 5px gap as R/G/B, but
+   it sits in the body box, under both slider sets — part of the input, not of
+   the format row. HEX has no row of its own: the eight-digit value carries its
+   alpha in the field itself */
+.a-sld {
+  height: 22px;
+  margin-top: 5px;
+
+  /* the slider gives way first: its value never has to be clipped */
+  & input {
+    min-width: 0;
+  }
 }
 
 .fmt {
@@ -319,9 +338,11 @@ svg.sw {
   pointer-events: none;
 }
 
-/* one body box for every format: 76px, so the dock never grows or shrinks */
+/* one body box for every format: the 76px channel area is the same in all
+   three modes, the alpha row is appended under it — 103px for RGBA/HSLA and
+   back to 76px for HEX, which has no fourth row */
 .dock-body {
-  height: 76px;
+  height: 103px;
 }
 
 /* the format radio picks one body; the other two take no space */
@@ -343,8 +364,24 @@ svg.sw {
   display: inline-block;
 }
 
-.dock:has(#fmt-rgb:checked) #slidersRgb,
-.dock:has(#fmt-hsl:checked) #slidersHsl {
+/* HEX has no alpha row: the field is the whole body, and the dock — anchored to
+   the bottom, so the format row and the foot never move — loses 27px. The
+   panel reserves the shorter height with it, which gives the token list its
+   rows back. */
+.dock:has(#fmt-hex:checked) .a-sld {
+  display: none;
+}
+
+.dock:has(#fmt-hex:checked) .dock-body {
+  height: 76px;
+}
+
+.pop:has(#fmt-hex:checked) {
+  --dock-h: 131px;
+}
+
+.dock:has(#fmt-rgba:checked) #slidersRgb,
+.dock:has(#fmt-hsla:checked) #slidersHsl {
   display: grid;
 }
 
